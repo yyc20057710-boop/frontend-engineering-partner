@@ -1,0 +1,24 @@
+---
+description: 全项目通用约定（中文文案、密钥、路径别名）
+alwaysApply: true
+---
+
+# 项目核心约定
+
+## 语言与文案
+
+- 用户可见的错误提示、按钮标签、空状态说明等使用**简体中文**，与现有 API 错误体（如「缺少 deviceId」）风格一致。
+
+## 密钥与安全
+
+- 禁止将真实 API Key、`.env.local` 内容或 `STORE_ENCRYPTION_KEY` 写入仓库或示例数据。
+- 环境变量说明以根目录 `.env.example` 为准；改默认模型或新增变量时同步更新 `.env.example`。
+- 设备级密钥仅存于本地 `data/store.json`（可选加密）；不要在日志或 `console.log` 中输出完整密钥。
+
+## 路径与导入
+
+- 使用 TypeScript 路径别名 `@/` 指向项目根（如 `@/lib/db/store`），避免深层 `../../../`。
+
+## 命令
+
+- 开发：`npm run dev`；检查：`npm run lint`；构建：`npm run build`。

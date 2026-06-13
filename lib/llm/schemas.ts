@@ -23,3 +23,48 @@ export function parseProfileDeltaStrict(
   }
   return { ok: true, data: r.data };
 }
+
+function safeString(raw: unknown): string | undefined {
+  if (typeof raw !== "string") return undefined;
+  const t = raw.trim();
+  return t ? t : undefined;
+}
+
+function safeStringArray(raw: unknown): string[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const items = raw
+    .map((item) => safeString(item))
+    .filter((item): item is string => Boolean(item));
+  return items.length ? items : undefined;
+}
+
+/**
+ * merge 模式更宽松：非白名单仍忽略，但允许字符串化字段清洗后进入合并阶段。
+ */
+export function parseProfileDeltaMerge(raw: unknown): {
+  ok: true;
+  data: ProfileDelta;
+  ignoredKeys: string[];
+} | {
+  ok: false;
+  error: string;
+} {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, error: "delta 必须是 JSON 对象" };
+  }
+  const input = raw as Record<string, unknown>;
+  const knownKeys = new Set(Object.keys(profileDeltaSchema.shape));
+  const ignoredKeys = Object.keys(input).filter((k) => !knownKeys.has(k));
+
+  const data: ProfileDelta = {};
+  data.stack = safeString(input.stack);
+  data.packageManager = safeString(input.packageManager);
+  data.buildTool = safeString(input.buildTool);
+  data.lint = safeString(input.lint);
+  data.ci = safeString(input.ci);
+  data.goals = safeString(input.goals);
+  data.notes = safeString(input.notes);
+  data.pendingTopics = safeStringArray(input.pendingTopics);
+
+  return { ok: true, data, ignoredKeys };
+}

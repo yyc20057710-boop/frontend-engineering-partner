@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "hooks": {
+    "afterFileEdit": [{ "command": "node .cursor/hooks/after-file-edit.mjs", "timeout": 120 }],
+    "beforeSubmitPrompt": [{ "command": "node .cursor/hooks/before-submit-prompt.mjs", "timeout": 10 }]
+  }
+}

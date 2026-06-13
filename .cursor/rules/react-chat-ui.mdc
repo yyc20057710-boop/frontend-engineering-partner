@@ -1,0 +1,23 @@
+---
+description: 聊天 UI 与 AI SDK UIMessage / 流式协议对齐
+globs: components/chat/**/*.tsx,app/(chat)/**/*.tsx
+alwaysApply: false
+---
+
+# 聊天前端（`components/chat` / `app/(chat)`）
+
+## 数据模型
+
+- 与 Vercel AI SDK 的 `UIMessage` 及 `useChat`（或等价流式消费）保持一致；不要假设已废弃的消息形状（如与 `lib/messages/map-ui.ts`、`stored-to-ui.ts` 冲突的字段）。
+
+## 与后端的契约
+
+- 请求体携带 `deviceId`（与 `lib/device-id` 一致），消息列表与 `POST /api/chat` 期望结构一致；改协议时需同时调整 `app/api/chat/route.ts` 与前端组装逻辑。
+
+## UI 行为
+
+- 流式输出过程中保持滚动与输入禁用状态与现有 `chat-room` 行为一致；避免在未完成时重复提交导致重复线程。
+
+## 文案
+
+- 界面字符串使用简体中文，与设置页、错误提示风格统一。

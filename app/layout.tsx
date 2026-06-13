@@ -1,6 +1,8 @@
+import "./globals.css";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import { ChakraRootProvider } from "@/components/chakra-root-provider";
+import { NavigationLoadingOverlay } from "@/components/navigation-loading-overlay";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -27,7 +29,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <ChakraRootProvider>
+          <NavigationLoadingOverlay />
+          {children}
+        </ChakraRootProvider>
       </body>
     </html>
   );

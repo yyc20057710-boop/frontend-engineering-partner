@@ -1,7 +1,14 @@
 import fs from "fs";
 import path from "path";
+import {
+  decryptApiKeyFromStore,
+  encryptApiKeyForStore,
+  isApiKeyAtRestEncryptionEnabled,
+  isEncryptedApiKeyBlob,
+} from "@/lib/db/api-key-at-rest";
 import type {
   DeviceRecord,
+  ModelPricing,
   ProfileDoc,
   StoredMessage,
   UserSettings,
@@ -12,26 +19,72 @@ const STORE_FILE = path.join(DATA_DIR, "store.json");
 
 type StoreFile = Record<string, DeviceRecord>;
 
+function normalizeStoreAfterRead(store: StoreFile): StoreFile {
+  for (const rec of Object.values(store)) {
+    if (rec?.settings && typeof rec.settings.apiKey === "string") {
+      rec.settings.apiKey = decryptApiKeyFromStore(rec.settings.apiKey);
+    }
+  }
+  return store;
+}
+
+function serializeStoreForWrite(store: StoreFile): StoreFile {
+  const cloned = JSON.parse(JSON.stringify(store)) as StoreFile;
+  for (const rec of Object.values(cloned)) {
+    if (rec?.settings && typeof rec.settings.apiKey === "string") {
+      rec.settings.apiKey = encryptApiKeyForStore(rec.settings.apiKey);
+    }
+  }
+  return cloned;
+}
+
 const DEFAULT_SETTINGS: UserSettings = {
   baseUrl: process.env.OPENAI_BASE_URL ?? "https://api.openai.com/v1",
   apiKey: process.env.OPENAI_API_KEY ?? "",
   model: process.env.OPENAI_MODEL ?? "gpt-4o-mini",
   memoryMode: "merge",
+  modelPricing: null,
 };
 
 function readStoreSync(): StoreFile {
+  if (!fs.existsSync(STORE_FILE)) return {};
+  let raw: string;
   try {
-    if (!fs.existsSync(STORE_FILE)) return {};
-    const raw = fs.readFileSync(STORE_FILE, "utf-8");
-    return JSON.parse(raw) as StoreFile;
+    raw = fs.readFileSync(STORE_FILE, "utf-8");
   } catch {
     return {};
   }
+  let parsed: StoreFile;
+  try {
+    parsed = JSON.parse(raw) as StoreFile;
+  } catch {
+    return {};
+  }
+
+  const shouldRewriteEncrypted =
+    isApiKeyAtRestEncryptionEnabled() &&
+    Object.values(parsed).some((rec) => {
+      const k = rec?.settings?.apiKey;
+      return (
+        typeof k === "string" &&
+        k.trim() !== "" &&
+        !isEncryptedApiKeyBlob(k)
+      );
+    });
+
+  normalizeStoreAfterRead(parsed);
+
+  if (shouldRewriteEncrypted) {
+    writeStoreSync(parsed);
+  }
+
+  return parsed;
 }
 
 function writeStoreSync(store: StoreFile) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(STORE_FILE, JSON.stringify(store, null, 2), "utf-8");
+  const out = serializeStoreForWrite(store);
+  fs.writeFileSync(STORE_FILE, JSON.stringify(out, null, 2), "utf-8");
 }
 
 function emptyDevice(): DeviceRecord {
@@ -92,8 +145,26 @@ export function saveSettings(deviceId: string, partial: Partial<UserSettings>) {
       apiKey:
         partial.apiKey !== undefined ? partial.apiKey : rec.settings.apiKey,
       memoryMode: partial.memoryMode ?? rec.settings.memoryMode,
+      modelPricing:
+        partial.modelPricing === undefined
+          ? rec.settings.modelPricing
+          : sanitizeModelPricing(partial.modelPricing),
     };
   });
+}
+
+function sanitizeModelPricing(value: ModelPricing | null | undefined): ModelPricing | null {
+  if (!value) return null;
+  const promptPer1M = Number(value.promptPer1M);
+  const completionPer1M = Number(value.completionPer1M);
+  if (!Number.isFinite(promptPer1M) || !Number.isFinite(completionPer1M)) {
+    return null;
+  }
+  return {
+    promptPer1M: Math.max(0, promptPer1M),
+    completionPer1M: Math.max(0, completionPer1M),
+    currency: (value.currency || "USD").trim() || "USD",
+  };
 }
 
 export function getProfile(deviceId: string): ProfileDoc {

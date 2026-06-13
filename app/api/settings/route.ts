@@ -4,7 +4,7 @@ import {
   getSettings,
   saveSettings,
 } from "@/lib/db/store";
-import type { MemoryMode } from "@/lib/db/types";
+import type { MemoryMode, ModelPricing } from "@/lib/db/types";
 
 export async function GET(req: Request) {
   try {
@@ -25,6 +25,7 @@ export async function GET(req: Request) {
         model: settings.model,
         memoryMode: settings.memoryMode,
         hasApiKey: Boolean(settings.apiKey?.trim()),
+        modelPricing: settings.modelPricing ?? null,
       },
       profile,
     });
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
       model?: string;
       apiKey?: string;
       memoryMode?: MemoryMode;
+      modelPricing?: ModelPricing | null;
     };
     if (!body.deviceId) {
       return new Response(JSON.stringify({ error: "缺少 deviceId" }), {
@@ -64,6 +66,7 @@ export async function POST(req: Request) {
       model: body.model,
       apiKey: body.apiKey,
       memoryMode,
+      modelPricing: body.modelPricing,
     });
 
     const settings = getSettings(deviceId);
@@ -74,6 +77,7 @@ export async function POST(req: Request) {
         model: settings.model,
         memoryMode: settings.memoryMode,
         hasApiKey: Boolean(settings.apiKey?.trim()),
+        modelPricing: settings.modelPricing ?? null,
       },
     });
   } catch (e) {

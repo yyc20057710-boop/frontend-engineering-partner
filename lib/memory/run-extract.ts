@@ -22,10 +22,16 @@ export async function runMemoryExtract(
   deviceId: string,
   lastUserMessage: string,
   assistantReply: string,
-): Promise<{ ok: boolean; warning?: string }> {
+): Promise<{
+  ok: boolean;
+  warning?: string;
+  modeApplied?: "off" | "merge" | "strict";
+  mergedKeys?: string[];
+  rejectedKeys?: string[];
+}> {
   const settings = getSettings(deviceId);
   if (settings.memoryMode === "off") {
-    return { ok: true };
+    return { ok: true, modeApplied: "off", mergedKeys: [], rejectedKeys: [] };
   }
   try {
     assertLlmConfigured(settings);
@@ -55,11 +61,17 @@ export async function runMemoryExtract(
     return { ok: false, warning: "记忆 JSON 解析失败" };
   }
 
-  const { profile: next, warning } = mergeProfileJson(
+  const { profile: next, warning, modeApplied, mergedKeys, rejectedKeys } = mergeProfileJson(
     profile,
     parsed,
     settings.memoryMode,
   );
   saveProfile(deviceId, next);
-  return { ok: true, warning };
+  return {
+    ok: true,
+    warning,
+    modeApplied,
+    mergedKeys,
+    rejectedKeys,
+  };
 }

@@ -7,10 +7,12 @@
 
 - 对话式前端开发辅助，支持流式回复
 - 本地设备 ID 识别，不同设备独立保存历史与配置
+- 可选：配置 `STORE_ENCRYPTION_KEY` 后，对 `data/store.json` 内的 `apiKey` 做 AES-256-GCM 静态加密
 - 设置页可配置 `Base URL`、`Model`、`API Key`
 - 支持三种记忆模式：`off`、`merge`、`strict`
 - 启动时自动加载历史消息；无历史时可生成开场消息
 - 预留 RAG 检索上下文接入能力（可后续扩展）
+- QuickIntent 快速分流：命中短句场景时可 0 LLM 短路回复（协议兼容 `useChat`）
 
 ## 技术栈
 
@@ -41,6 +43,10 @@ cp .env.example .env.local
 - `OPENAI_API_KEY`
 - `OPENAI_BASE_URL`（默认 `https://api.openai.com/v1`）
 - `OPENAI_MODEL`（默认 `gpt-4o-mini`）
+- `RAG_ENABLED`（默认 `1`，设为 `0` 可关闭检索上下文注入）
+- `QUICK_INTENT_RANDOM_ENABLED`（默认 `1`，控制 quick-intent 是否随机组合模板）
+- `QUICK_INTENT_RECENT_WINDOW`（默认 `5`，避免近期重复模板）
+- `STORE_ENCRYPTION_KEY`（可选：启用后 `store.json` 中的 `apiKey` 加密存储）
 
 ### 3) 启动开发环境
 
@@ -101,3 +107,6 @@ npm run lint    # 代码检查
 
 - 项目将设备相关设置和部分数据保存在本地服务端 `data` 目录中。
 - `API Key` 会以本地项目数据形式保存，请勿将敏感信息提交到公开仓库。
+- 若设置 `STORE_ENCRYPTION_KEY`，落盘的 `apiKey` 为密文（`enc:v1:` 前缀）；运行时读入后解密再调用模型。更换或丢失该环境变量将无法解密已有密文。
+- 启用加密后，若 `store.json` 里仍是明文 Key，**下一次读库时会自动重写为密文**（无需再点一次保存）。
+- `POST /api/chat` 中 quick-intent 命中（`smalltalk/help/settings/risk_guard`）会直接短路，不调用 LLM；日志会记录 `templateId` 与 `segmentIndexes` 便于排查。

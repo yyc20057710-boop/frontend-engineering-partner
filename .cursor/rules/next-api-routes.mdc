@@ -1,0 +1,24 @@
+---
+description: App Router API 路由（deviceId、JSON 错误体、与 store 一致）
+globs: app/api/**/*.ts
+alwaysApply: false
+---
+
+# API 路由（`app/api/**/route.ts`）
+
+## 请求与校验
+
+- 需要设备上下文的接口：从 JSON body 或 `URL.searchParams` 读取 `deviceId`，缺省时返回 `400` + `Content-Type: application/json` + `{ error: "缺少 deviceId" }`（或与现有路由一致的文案）。
+- 在任意 store 访问前调用 `assertValidDeviceId(deviceId)`，捕获异常时返回 `400` 与 JSON `error` 消息（与 `settings`、`chat` 路由一致）。
+
+## 响应
+
+- JSON 接口优先使用 `Response.json(...)` 或 `new Response(JSON.stringify(...), { headers: { "Content-Type": "application/json" } })`，避免混用导致客户端解析失败。
+
+## 流式与耗时
+
+- 长耗时流式接口可设置 `export const maxDuration = 60`（或与业务一致的秒数），参考 `app/api/chat/route.ts`。
+
+## 禁止事项
+
+- 在路由中硬编码用户密钥；LLM 配置须来自 `getSettings(deviceId)` 等已有 store API。

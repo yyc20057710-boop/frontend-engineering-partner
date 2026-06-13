@@ -1,0 +1,24 @@
+---
+description: lib/db 与 lib/llm 的存储、类型与密钥静态加密约定
+globs: lib/db/**/*.ts,lib/llm/**/*.ts
+alwaysApply: false
+---
+
+# 数据层与 LLM 客户端
+
+## 读写入口
+
+- 设备数据经 `lib/db/store.ts` 暴露的 API 读写（如 `getSettings`、`saveSettings`、`getProfile`、`replaceMessages`），避免绕过 store 直接改 `data/store.json` 路径字符串散落多处。
+
+## 类型
+
+- 变更持久化结构时同步更新 `lib/db/types.ts`（如 `UserSettings`、`StoredMessage`、`DeviceRecord`），并保证 JSON 序列化字段与读取逻辑一致。
+
+## API Key 与加密
+
+- `apiKey` 落盘逻辑与 `lib/db/api-key-at-rest.ts` 保持一致；若存在 `STORE_ENCRYPTION_KEY`，密文字段与解密分支须成对测试。
+- `createLlmModel` 等客户端仅从 settings 读取密钥，不向浏览器或日志泄露。
+
+## LLM 调用
+
+- 使用既有 `lib/llm/client.ts` 与 `assertLlmConfigured`；新增模型供应商时保持与 AI SDK 用法一致，避免在 `lib/llm` 外重复构造鉴权头。

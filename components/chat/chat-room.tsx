@@ -208,6 +208,9 @@ export function ChatRoom() {
         </div>
         <div className="flex gap-2">
           <Button type="button" variant="outline" size="sm" asChild>
+            <Link href="/analytics">分析</Link>
+          </Button>
+          <Button type="button" variant="outline" size="sm" asChild>
             <Link href="/settings">设置</Link>
           </Button>
         </div>
@@ -237,7 +240,7 @@ export function ChatRoom() {
 
       <ScrollArea
         viewportRef={scrollViewportRef}
-        className="min-h-0 flex-1 rounded-xl border border-zinc-200 dark:border-zinc-800"
+        className="min-h-0 flex-1 rounded-xl border border-zinc-200 dark:border-zinc-800 block"
       >
         <div className="space-y-4 p-4">
           {messages.map((m, index) => {

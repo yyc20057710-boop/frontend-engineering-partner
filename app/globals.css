@@ -24,3 +24,14 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+/* 修复 Radix ScrollArea 内部 table 布局导致的宽度问题 */
+[data-radix-scroll-area-viewport] > div {
+  display: block !important;
+  min-width: auto !important;
+  width: 100% !important;
+}
+
+/* 如果还不行，同时设置子元素宽度 */
+[data-radix-scroll-area-viewport] > div > * {
+  width: 100% !important;
+}
