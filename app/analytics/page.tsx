@@ -238,63 +238,7 @@ export default function AnalyticsPage() {
         </Card>
       </div>
 
-      {/* 异常事件演示卡片（L2 演示用硬编码数据） */}
-      <Card className="border-amber-300 dark:border-amber-800">
-        <CardHeader>
-          <CardTitle className="text-base">异常事件</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {[
-            {
-              title: "⚠️ 模型 gpt-4o-mini 响应显著变慢",
-              severity: "critical",
-              detail:
-                "最近 5 次请求平均 TTFT 为 4850ms，较 7 日均值 320ms 上升 1416%。最近 3 次 TTFT：5200ms, 4300ms, 5050ms。",
-              suggestion:
-                "建议：1) 检查 API 提供商服务状态；2) 在设置页切换备选模型（如 DeepSeek-V3）；3) 检查代理服务器延迟。",
-              time: "2026-05-30 14:35:22",
-              rule: "ttft_degradation",
-            },
-            {
-              title: "⚠️ Token 用量异常：单次请求消耗 16,200 tokens",
-              severity: "warning",
-              detail:
-                "本次请求：prompt 12,400 + completion 3,800 = 16,200 tokens。历史 P95：1,350 tokens（本次为 P95 的 12.0x）。promptTokens 超过 8000 阈值，可能 RAG 注入内容过长。本次预估费用：$0.0128 USD。",
-              suggestion:
-                "建议：1) 检查 RAG 检索是否返回过多文档；2) 手动压缩对话历史；3) 精简问题描述。",
-              time: "2026-05-30 14:40:05",
-              rule: "token_burst",
-            },
-            {
-              title: "🚨 API 连续超时：最近 3 次请求延迟均超过 10s",
-              severity: "critical",
-              detail:
-                "模型 gpt-4o-mini 最近 3 次请求延迟分别为 28.5s, 15.2s, 12.8s。可能是 API 提供商故障或网络问题。",
-              suggestion:
-                "建议：1) 验证 API Key 是否有效；2) 切换 Base URL 到备选提供商；3) 检查网络连通性。",
-              time: "2026-05-30 14:45:18",
-              rule: "consecutive_failure",
-            },
-          ].map((event, i) => (
-            <div
-              key={i}
-              className={`rounded-md border p-3 text-sm ${
-                event.severity === "critical"
-                  ? "border-red-300 bg-red-50 dark:border-red-900 dark:bg-red-950"
-                  : "border-amber-300 bg-amber-50 dark:border-amber-900 dark:bg-amber-950"
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-semibold">{event.title}</p>
-                <span className="shrink-0 text-xs text-zinc-500">{event.time}</span>
-              </div>
-              <p className="mt-1 text-zinc-600 dark:text-zinc-400">{event.detail}</p>
-              <p className="mt-1 text-zinc-700 dark:text-zinc-300">{event.suggestion}</p>
-              <p className="mt-1 text-xs text-zinc-400">规则：{event.rule}</p>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
+      {/* 异常事件区域：待 lib/anomaly/detect.ts 实现后，从 usage.json 实时计算异常并渲染 */}
 
       <Card>
         <CardHeader>
