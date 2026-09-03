@@ -107,6 +107,7 @@ function fmtTokenSource(source: TurnDetail["tokenSource"]) {
 }
 
 export default function AnalyticsPage() {
+  const [demoMode, setDemoMode] = useState(false);
   const [range, setRange] = useState<RangeKey>("7d");
   const [mode, setMode] = useState<"all" | RequestMode>("all");
   const [deviceId, setDeviceId] = useState("");
@@ -140,8 +141,20 @@ export default function AnalyticsPage() {
   }, [mode, range]);
 
   useEffect(() => {
+    setDemoMode(new URLSearchParams(window.location.search).get("demo") === "1");
+  }, []);
+
+  useEffect(() => {
     void loadData();
   }, [loadData]);
+
+  useEffect(() => {
+    if (!demoMode || turnTimeline.length === 0 || expandedTurnId) return;
+    const profileTurn =
+      turnTimeline.find((turn) => turn.userMessage.includes("演示步骤1")) ??
+      turnTimeline[0];
+    setExpandedTurnId(profileTurn.turnId);
+  }, [demoMode, expandedTurnId, turnTimeline]);
 
   const totalRequests = useMemo(
     () => modelSummary.reduce((acc, cur) => acc + cur.requestCount, 0),
@@ -213,6 +226,17 @@ export default function AnalyticsPage() {
         <p className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-700 dark:border-red-900 dark:bg-red-950 dark:text-red-200">
           {error}
         </p>
+      ) : null}
+
+      {demoMode ? (
+        <Card className="border-emerald-300 bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950">
+          <CardHeader>
+            <CardTitle className="text-base">演示验证点</CardTitle>
+          </CardHeader>
+          <CardContent className="text-sm text-emerald-950 dark:text-emerald-100">
+            已自动展开最新回合。重点看“用户画像更新”：它证明刚才不是普通问答，而是从对话中抽取技术栈、包管理器、CI 状态和目标，并写入了结构化记忆。
+          </CardContent>
+        </Card>
       ) : null}
 
       <div className="grid gap-3 md:grid-cols-3">

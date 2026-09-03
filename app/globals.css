@@ -1,29 +1,169 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f5f1e8;
+  --background-elevated: rgba(255, 251, 245, 0.88);
+  --background-soft: rgba(245, 239, 228, 0.72);
+  --foreground: #171b22;
+  --muted: #667085;
+  --border-soft: rgba(23, 27, 34, 0.1);
+  --border-strong: rgba(23, 27, 34, 0.18);
+  --panel-shadow: 0 20px 60px rgba(24, 30, 42, 0.08);
+  --accent: #0f766e;
+  --accent-strong: #0b5e58;
+  --accent-soft: rgba(15, 118, 110, 0.12);
+  --accent-warm: #c2722f;
+  --accent-warm-soft: rgba(194, 114, 47, 0.12);
+  --danger-soft: rgba(201, 79, 79, 0.12);
+  --surface-grid: rgba(23, 27, 34, 0.05);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+  --font-display: var(--font-space-grotesk);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: #12161d;
+    --background-elevated: rgba(20, 24, 32, 0.88);
+    --background-soft: rgba(29, 36, 48, 0.74);
+    --foreground: #edf0f4;
+    --muted: #96a0b5;
+    --border-soft: rgba(237, 240, 244, 0.1);
+    --border-strong: rgba(237, 240, 244, 0.18);
+    --panel-shadow: 0 24px 64px rgba(0, 0, 0, 0.28);
+    --accent: #5fb7ac;
+    --accent-strong: #82d1c7;
+    --accent-soft: rgba(95, 183, 172, 0.16);
+    --accent-warm: #f0a85d;
+    --accent-warm-soft: rgba(240, 168, 93, 0.16);
+    --danger-soft: rgba(230, 109, 109, 0.14);
+    --surface-grid: rgba(237, 240, 244, 0.06);
   }
 }
 
+html {
+  min-height: 100%;
+  color-scheme: light dark;
+}
+
 body {
+  min-height: 100vh;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
+  background-image:
+    radial-gradient(circle at top left, rgba(15, 118, 110, 0.16), transparent 28%),
+    radial-gradient(circle at 85% 10%, rgba(194, 114, 47, 0.16), transparent 22%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.26), transparent 36%),
+    linear-gradient(var(--surface-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--surface-grid) 1px, transparent 1px);
+  background-size: auto, auto, auto, 28px 28px, 28px 28px;
+  background-position: 0 0, 0 0, 0 0, center center, center center;
 }
+
+a,
+button,
+input,
+textarea,
+select {
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 26%, transparent);
+}
+
+.font-display {
+  font-family: var(--font-space-grotesk), var(--font-geist-sans), sans-serif;
+}
+
+.app-shell {
+  position: relative;
+}
+
+.app-shell::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 15% 15%, rgba(255, 255, 255, 0.35), transparent 20%),
+    radial-gradient(circle at 80% 20%, rgba(255, 255, 255, 0.18), transparent 18%);
+  opacity: 0.75;
+}
+
+.panel {
+  border: 1px solid var(--border-soft);
+  background: var(--background-elevated);
+  box-shadow: var(--panel-shadow);
+  backdrop-filter: blur(20px);
+}
+
+.panel-soft {
+  border: 1px solid var(--border-soft);
+  background: var(--background-soft);
+  backdrop-filter: blur(14px);
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  border: 1px solid var(--border-soft);
+  background: rgba(255, 255, 255, 0.42);
+  padding: 0.35rem 0.8rem;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.status-pill::before {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 999px;
+  background: var(--accent);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 16%, transparent);
+}
+
+.metric-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-card::after {
+  content: "";
+  position: absolute;
+  inset: auto 1.2rem 0.9rem 1.2rem;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+}
+
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+[data-radix-scroll-area-viewport] {
+  scrollbar-color: color-mix(in srgb, var(--accent) 38%, transparent) transparent;
+  scrollbar-width: thin;
+}
+
 /* 修复 Radix ScrollArea 内部 table 布局导致的宽度问题 */
 [data-radix-scroll-area-viewport] > div {
   display: block !important;

@@ -15,7 +15,10 @@ const ScrollArea = React.forwardRef<
 >(({ className, children, viewportRef, ...props }, ref) => (
   <ScrollAreaPrimitive.Root
     ref={ref}
-    className={cn("relative overflow-hidden", className)}
+    className={cn(
+      "relative overflow-hidden rounded-[inherit] border border-[color:var(--border-soft)] bg-[color:var(--background-elevated)] shadow-[0_18px_45px_rgba(24,30,42,0.08)] backdrop-blur-xl dark:shadow-[0_18px_45px_rgba(0,0,0,0.22)]",
+      className,
+    )}
     {...props}
   >
     <ScrollAreaPrimitive.Viewport
@@ -47,7 +50,7 @@ const ScrollBar = React.forwardRef<
     )}
     {...props}
   >
-    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-zinc-300 dark:bg-zinc-600" />
+    <ScrollAreaPrimitive.ScrollAreaThumb className="relative flex-1 rounded-full bg-[color:var(--accent)]/35" />
   </ScrollAreaPrimitive.ScrollAreaScrollbar>
 ));
 ScrollBar.displayName = ScrollAreaPrimitive.ScrollAreaScrollbar.displayName;
